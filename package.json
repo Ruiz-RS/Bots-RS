@@ -1,0 +1,45 @@
+{
+  "name": "rs-music",
+  "version": "2.7.4",
+  "description": "A modern and efficient Discord music bot with slash commands, multi-language support, and Docker deployment.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "docker:build": "docker build -t rs-music:latest .",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "music",
+    "music-bot",
+    "bot",
+    "lavalink",
+    "youtube",
+    "spotify",
+    "docker",
+    "nodejs"
+  ],
+  "author": "Ruiz",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ruiz-RS/RS-Music.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ruiz-RS/RS-Music/issues"
+  },
+  "homepage": "https://github.com/Ruiz-RS/RS-Music#readme",
+  "engines": {
+    "node": ">=22.16.0",
+    "npm": ">=11.4.2"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "dotenv": "^17.3.1",
+    "lavalink-client": "^2.9.7",
+    "picocolors": "^1.1.1"
+  }
+}

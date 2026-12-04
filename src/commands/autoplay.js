@@ -1,0 +1,33 @@
+const { SlashCommandBuilder } = require('discord.js');
+const logger = require('../utils/logger');
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('autoplay')
+        .setDescription('Alterna la reproducción automática de música relacionada.').setDescriptionLocalizations({'es-ES':'Alterna la reproducción automática de música relacionada.','es-419':'Alterna la reproducción automática de música relacionada.'}),
+    async execute(interaction) {
+        const { client } = interaction;
+        const { requirePlayer } = require('../utils/interactionHelpers');
+
+        const player = await requirePlayer(interaction);
+        if (!player) return;
+
+        logger.cmd(`/autoplay by ${interaction.user.tag} in #${interaction.channel.name} (Guild: ${interaction.guild.name})`);
+
+        const guildId = interaction.guild.id;
+        const newState = !client.autoplayEnabled.get(guildId);
+        client.autoplayEnabled.set(guildId, newState);
+
+        // When enabling autoplay, reset loop mode (DJ mode takes over)
+        if (newState && player.repeatMode !== 'off') {
+            player.setRepeatMode('off');
+        }
+
+        setTimeout(() => client.playerController.updatePlayer(guildId), 100);
+
+        return interaction.reply({
+            content: client.t(newState ? 'AUTOPLAY_ENABLED' : 'AUTOPLAY_DISABLED'),
+            ephemeral: true,
+        });
+    },
+};
