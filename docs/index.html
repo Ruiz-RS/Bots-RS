@@ -1,818 +1,278 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BeatDock - Discord Music Bot</title>
-    <meta name="description" content="BeatDock is a modern Discord music bot with slash commands, multi-language support, and Docker deployment.">
+    <title>Bots RS — RS Music 24/7 &amp; Anti-Spam RS</title>
+    <meta name="description" content="Suite de bots para Discord: RS Music con radio 24/7, adjuntos .mp3/.mp4, respaldo SoundCloud y Anti-Spam RS silencioso con barrido global.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Scanline overlay -->
-    <div class="scanlines"></div>
+    <div class="starfield" id="starfield" aria-hidden="true"></div>
+    <div class="ambient-glow" aria-hidden="true"></div>
 
-    <!-- Floating particles -->
-    <div class="particles" id="particles"></div>
-
-    <!-- Navigation -->
-    <nav class="nav">
-        <div class="nav-container">
-            <a href="#" class="nav-logo">
-                <span class="logo-icon"><i class="bi bi-music-note-beamed"></i></span>
-                <span class="logo-text">BEATDOCK</span>
-                <span class="version-badge" id="version"></span>
+    <!-- Navbar -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="#hero" class="brand" aria-label="Bots RS inicio">
+                <svg class="brand-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="14" cy="14" r="12" stroke="url(#brandGrad)" stroke-width="1.5" opacity="0.8"/>
+                    <circle cx="14" cy="7" r="2.2" fill="#A855F7"/>
+                    <circle cx="8" cy="18" r="2.2" fill="#60A5FA"/>
+                    <circle cx="20" cy="18" r="2.2" fill="#C084FC"/>
+                    <path d="M14 9.2L9.2 16.2M14 9.2L18.8 16.2M10.2 18H17.8" stroke="url(#brandGrad)" stroke-width="1.4" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="brandGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#A855F7"/>
+                            <stop offset="1" stop-color="#3B82F6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="brand-text">Bots RS</span>
             </a>
-            <div class="nav-links">
-                <a href="#features" class="nav-link">Features</a>
-                <a href="#commands" class="nav-link">Commands</a>
-                <a href="#setup" class="nav-link">Setup</a>
-                <a href="#config" class="nav-link">Config</a>
-                <a href="#troubleshooting" class="nav-link">Help</a>
-                <a href="https://github.com/lazaroagomez/BeatDock" target="_blank" rel="noopener" class="nav-link nav-github">
-                    <i class="bi bi-github"></i>
+
+            <nav class="nav-links" aria-label="Navegación principal">
+                <a href="#funciones">Funciones</a>
+                <a href="#comandos">Comandos</a>
+                <a href="#arquitectura">Respaldo</a>
+                <a href="#despliegue">Google Cloud</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="https://github.com/Ruiz-RS/Bots-RS" target="_blank" rel="noopener noreferrer" class="btn-nav">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+                    </svg>
                     GitHub
                 </a>
-            </div>
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- Mobile menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <a href="#features" class="mobile-link">Features</a>
-        <a href="#commands" class="mobile-link">Commands</a>
-        <a href="#setup" class="mobile-link">Setup</a>
-        <a href="#config" class="mobile-link">Config</a>
-        <a href="#troubleshooting" class="mobile-link">Help</a>
-        <a href="https://github.com/lazaroagomez/BeatDock" target="_blank" rel="noopener" class="mobile-link">GitHub</a>
-    </div>
-
-    <!-- Hero Section -->
-    <section class="hero" id="hero">
-        <div class="hero-bg"></div>
-        <div class="hero-gradient"></div>
-        <div class="hero-content">
-            <div class="hero-badge">
-                <span class="badge-dot"></span>
-                DISCORD MUSIC BOT
-            </div>
-            <h1 class="hero-title" data-text="BEATDOCK">BEATDOCK</h1>
-            <p class="hero-subtitle">
-                Drop the beat. Control the vibe. <br>
-                <span class="highlight">High-quality audio</span> powered by Lavalink.
-            </p>
-            <div class="hero-stats">
-                <div class="stat">
-                    <span class="stat-value">17</span>
-                    <span class="stat-label">Commands</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat">
-                    <span class="stat-value">4</span>
-                    <span class="stat-label">Languages</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat">
-                    <span class="stat-value">&infin;</span>
-                    <span class="stat-label">Vibes</span>
-                </div>
-            </div>
-            <div class="hero-actions">
-                <a href="#setup" class="btn btn-primary">
-                    <span class="btn-icon"><i class="bi bi-play-fill"></i></span>
-                    Quick Start
-                </a>
-                <a href="https://github.com/lazaroagomez/BeatDock" target="_blank" rel="noopener" class="btn btn-secondary">
-                    View Source
-                </a>
-            </div>
-            <div class="hero-tech">
-                <span class="tech-item">Discord.js v14</span>
-                <span class="tech-item">Lavalink</span>
-                <span class="tech-item">Docker</span>
-                <span class="tech-item">Node.js 22+</span>
+                <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+                    <span></span>
+                    <span></span>
+                </button>
             </div>
         </div>
-        <div class="scroll-indicator">
-            <span>SCROLL</span>
-            <div class="scroll-line"></div>
+
+        <div class="mobile-menu" id="mobileMenu" hidden>
+            <a href="#funciones">Funciones</a>
+            <a href="#comandos">Comandos</a>
+            <a href="#arquitectura">Respaldo</a>
+            <a href="#despliegue">Google Cloud</a>
+            <a href="https://github.com/Ruiz-RS/Bots-RS" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
-    </section>
+    </header>
 
-    <!-- Features Section -->
-    <section class="section features" id="features">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">// CAPABILITIES</span>
-                <h2 class="section-title">Power Features</h2>
-                <p class="section-desc">Everything you need for the ultimate music experience</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="feature-card" data-delay="0">
-                    <div class="feature-icon">
-                        <i class="bi bi-soundwave"></i>
-                    </div>
-                    <h3 class="feature-title">High-Quality Audio</h3>
-                    <p class="feature-desc">Crystal-clear playback powered by Lavalink with minimal latency and robust connection management.</p>
-                    <div class="feature-glow"></div>
+    <main>
+        <!-- Hero -->
+        <section class="hero" id="hero">
+            <div class="light-arc" aria-hidden="true"></div>
+            <div class="container hero-content">
+                <h1 class="hero-title">
+                    Audio continuo.<br>
+                    <span>Protección invisible.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    <strong>RS Music</strong> y <strong>Anti-Spam RS</strong> unificados en un solo supervisor con radio 24/7, reproducción de archivos adjuntos, respaldo automático a SoundCloud y recuperación ante caídas.
+                </p>
+                <div class="hero-ctas">
+                    <a href="#despliegue" class="btn btn-primary">
+                        Desplegar en la nube
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14M13 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    <a href="https://github.com/Ruiz-RS/Bots-RS" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                        Ver código fuente
+                    </a>
                 </div>
 
-                <div class="feature-card" data-delay="1">
-                    <div class="feature-icon icon-search">
-                        <i class="bi bi-search"></i>
+                <!-- Preview mock -->
+                <div class="player-preview" aria-label="Vista previa del reproductor RS Music">
+                    <div class="preview-header">
+                        <span class="dot red"></span>
+                        <span class="dot amber"></span>
+                        <span class="dot green"></span>
+                        <span class="preview-label">RS Music · Embed</span>
                     </div>
-                    <h3 class="feature-title">Interactive Search</h3>
-                    <p class="feature-desc">Browse results with navigation buttons, select multiple tracks, and build your perfect queue.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="2">
-                    <div class="feature-icon icon-terminal">
-                        <i class="bi bi-terminal"></i>
-                    </div>
-                    <h3 class="feature-title">Slash Commands</h3>
-                    <p class="feature-desc">Modern Discord.js v14 slash commands with auto-completion and parameter validation.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="3">
-                    <div class="feature-icon icon-globe">
-                        <i class="bi bi-globe"></i>
-                    </div>
-                    <h3 class="feature-title">Multi-Language</h3>
-                    <p class="feature-desc">Built-in support for English, Spanish, Turkish, and Italian with easy extensibility.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="4">
-                    <div class="feature-icon icon-controller">
-                        <i class="bi bi-controller"></i>
-                    </div>
-                    <h3 class="feature-title">Visual Controller</h3>
-                    <p class="feature-desc">Rich embeds with interactive buttons for complete playback control.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="5">
-                    <div class="feature-icon icon-docker">
-                        <i class="bi bi-box-seam"></i>
-                    </div>
-                    <h3 class="feature-title">Docker Ready</h3>
-                    <p class="feature-desc">Deploy instantly with Docker Compose using official pre-built images.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="6">
-                    <div class="feature-icon icon-shield">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <h3 class="feature-title">Role Permissions</h3>
-                    <p class="feature-desc">Flexible permission system with admin override and role-based access control.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="7">
-                    <div class="feature-icon icon-spotify">
-                        <i class="bi bi-spotify"></i>
-                    </div>
-                    <h3 class="feature-title">Spotify Integration</h3>
-                    <p class="feature-desc">Smart track resolution with ISRC matching for accurate Spotify playback.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="8">
-                    <div class="feature-icon icon-cloud">
-                        <i class="bi bi-cloud"></i>
-                    </div>
-                    <h3 class="feature-title">Stateless Design</h3>
-                    <p class="feature-desc">No database required - perfect for containerized deployments.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="9">
-                    <div class="feature-icon icon-search">
-                        <i class="bi bi-hdd-network"></i>
-                    </div>
-                    <h3 class="feature-title">Zero Config Lavalink</h3>
-                    <p class="feature-desc">No self-hosted Lavalink needed. Automatically connects to free public servers with automatic failover.</p>
-                    <div class="feature-glow"></div>
-                </div>
-
-                <div class="feature-card" data-delay="10">
-                    <div class="feature-icon icon-controller">
-                        <i class="bi bi-broadcast"></i>
-                    </div>
-                    <h3 class="feature-title">Autoplay Mode</h3>
-                    <p class="feature-desc">Continuous music playback that automatically finds and plays related tracks when your queue ends.</p>
-                    <div class="feature-glow"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Commands Section -->
-    <section class="section commands" id="commands">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">// ARSENAL</span>
-                <h2 class="section-title">Commands</h2>
-                <p class="section-desc">17 powerful slash commands at your fingertips</p>
-            </div>
-
-            <div class="commands-container">
-                <!-- Playback Controls -->
-                <div class="command-group">
-                    <h3 class="group-title">
-                        <span class="group-icon"><i class="bi bi-play-circle"></i></span>
-                        Playback Control
-                    </h3>
-                    <div class="commands-grid">
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/play</code>
-                                <span class="command-badge essential">Essential</span>
-                            </div>
-                            <p class="command-desc">Play music from URL or search query</p>
-                            <div class="command-usage">
-                                <span class="usage-label">Usage:</span>
-                                <code>/play Rick Astley Never Gonna Give You Up</code>
-                            </div>
+                    <div class="preview-body">
+                        <div class="preview-accent"></div>
+                        <div class="preview-info">
+                            <div class="preview-author">RS Music</div>
+                            <div class="preview-track">Mar Azul</div>
+                            <div class="preview-meta">Natanael Cano &nbsp;·&nbsp; <code>2:48</code> &nbsp;·&nbsp; Cola: <code>2</code></div>
+                            <div class="preview-footer">Volumen 100% &nbsp;•&nbsp; Autoplay &nbsp;•&nbsp; 24/7</div>
                         </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/pause</code>
-                                <span class="command-badge control">Control</span>
-                            </div>
-                            <p class="command-desc">Toggle pause/resume playback</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/skip</code>
-                                <span class="command-badge">Playback</span>
-                            </div>
-                            <p class="command-desc">Skip to the next track in queue</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/back</code>
-                                <span class="command-badge">Playback</span>
-                            </div>
-                            <p class="command-desc">Play the previous track from history</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/stop</code>
-                                <span class="command-badge danger">Stop</span>
-                            </div>
-                            <p class="command-desc">Stop playback and disconnect</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/volume</code>
-                                <span class="command-badge control">Control</span>
-                            </div>
-                            <p class="command-desc">Adjust playback volume (1-100)</p>
-                            <div class="command-usage">
-                                <span class="usage-label">Usage:</span>
-                                <code>/volume 75</code>
-                            </div>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/filter</code>
-                                <span class="command-badge interactive">Interactive</span>
-                            </div>
-                            <p class="command-desc">Apply audio effects and EQ presets</p>
-                            <div class="command-features">
-                                <span><i class="bi bi-check"></i> Effects</span>
-                                <span><i class="bi bi-check"></i> EQ Presets</span>
-                                <span><i class="bi bi-check"></i> Toggle</span>
-                            </div>
+                        <div class="preview-art" aria-hidden="true">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M9 18V5l12-2v13"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <circle cx="18" cy="16" r="3"/>
+                            </svg>
                         </div>
                     </div>
-                </div>
-
-                <!-- Search & Discovery -->
-                <div class="command-group">
-                    <h3 class="group-title">
-                        <span class="group-icon"><i class="bi bi-search"></i></span>
-                        Search & Discovery
-                    </h3>
-                    <div class="commands-grid">
-                        <div class="command-card featured">
-                            <div class="command-header">
-                                <code class="command-name">/search</code>
-                                <span class="command-badge interactive">Interactive</span>
-                            </div>
-                            <p class="command-desc">Interactive search with pagination and multi-selection</p>
-                            <div class="command-usage">
-                                <span class="usage-label">Usage:</span>
-                                <code>/search ambient music</code>
-                            </div>
-                            <div class="command-features">
-                                <span><i class="bi bi-check"></i> Pagination</span>
-                                <span><i class="bi bi-check"></i> Multi-select</span>
-                                <span><i class="bi bi-check"></i> Quick add</span>
-                            </div>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/lyrics</code>
-                                <span class="command-badge">Info</span>
-                            </div>
-                            <p class="command-desc">Show lyrics for the currently playing song</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Queue Management -->
-                <div class="command-group">
-                    <h3 class="group-title">
-                        <span class="group-icon"><i class="bi bi-list-ol"></i></span>
-                        Queue Management
-                    </h3>
-                    <div class="commands-grid">
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/queue</code>
-                                <span class="command-badge">Info</span>
-                            </div>
-                            <p class="command-desc">Display current queue with pagination</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/clear</code>
-                                <span class="command-badge danger">Clear</span>
-                            </div>
-                            <p class="command-desc">Clear the entire queue</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/shuffle</code>
-                                <span class="command-badge success">Shuffle</span>
-                            </div>
-                            <p class="command-desc">Shuffle the current queue randomly</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/autoplay</code>
-                                <span class="command-badge success">Toggle</span>
-                            </div>
-                            <p class="command-desc">Toggle autoplay for continuous related tracks</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/loop</code>
-                                <span class="command-badge">Toggle</span>
-                            </div>
-                            <p class="command-desc">Cycle: off &rarr; track &rarr; queue</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/nowplaying</code>
-                                <span class="command-badge">Info</span>
-                            </div>
-                            <p class="command-desc">Show current track details</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Information -->
-                <div class="command-group">
-                    <h3 class="group-title">
-                        <span class="group-icon"><i class="bi bi-info-circle"></i></span>
-                        Information
-                    </h3>
-                    <div class="commands-grid">
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/invite</code>
-                                <span class="command-badge">Info</span>
-                            </div>
-                            <p class="command-desc">Get a link to invite BeatDock to your server</p>
-                        </div>
-
-                        <div class="command-card">
-                            <div class="command-header">
-                                <code class="command-name">/about</code>
-                                <span class="command-badge">Info</span>
-                            </div>
-                            <p class="command-desc">Display bot info, stats, version, and system details</p>
-                            <div class="command-features">
-                                <span><i class="bi bi-check"></i> Version</span>
-                                <span><i class="bi bi-check"></i> Uptime</span>
-                                <span><i class="bi bi-check"></i> Latency</span>
-                            </div>
-                        </div>
+                    <div class="preview-controls" aria-hidden="true">
+                        <span>&#9198;</span>
+                        <span class="active">&#9208;</span>
+                        <span>&#9197;</span>
+                        <span class="danger">&#9209;</span>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Setup Section -->
-    <section class="section setup" id="setup">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">// INSTALLATION</span>
-                <h2 class="section-title">Quick Setup</h2>
-                <p class="section-desc">Get BeatDock running in 4 simple steps</p>
-            </div>
-
-            <!-- Prerequisites Warning -->
-            <div class="warning-box">
-                <div class="warning-icon"><i class="bi bi-exclamation-triangle"></i></div>
-                <div class="warning-content">
-                    <h4>Required: Discord Gateway Intents</h4>
-                    <p>Enable these in <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a> &rarr; Bot &rarr; Privileged Gateway Intents:</p>
-                    <div class="intents-list">
-                        <span class="intent"><i class="bi bi-check-lg"></i> Presence Intent</span>
-                        <span class="intent"><i class="bi bi-check-lg"></i> Server Members Intent</span>
-                        <span class="intent"><i class="bi bi-check-lg"></i> Message Content Intent</span>
+        <!-- Partners / Tech Logos -->
+        <section class="partners" aria-label="Tecnologías integradas">
+            <div class="container">
+                <p class="partners-label">IMPULSADO POR</p>
+                <div class="partners-row">
+                    <div class="partner-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        <span>Discord.js v14</span>
+                    </div>
+                    <div class="partner-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                        <span>Lavalink v4</span>
+                    </div>
+                    <div class="partner-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16" fill="#030014"/></svg>
+                        <span>YouTube Music</span>
+                    </div>
+                    <div class="partner-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 15a4 4 0 0 0 4 4h11a3 3 0 0 0 .5-5.96A5 5 0 0 0 8.9 11.4 3.5 3.5 0 0 0 3 15Z"/></svg>
+                        <span>SoundCloud</span>
+                    </div>
+                    <div class="partner-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+                        <span>Node.js 22</span>
+                    </div>
+                    <div class="partner-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                        <span>Google Cloud</span>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="steps">
-                <div class="step">
-                    <div class="step-number">01</div>
-                    <div class="step-content">
-                        <h3 class="step-title">Clone Repository</h3>
-                        <div class="terminal">
-                            <div class="terminal-header">
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-title">Terminal</span>
-                            </div>
-                            <div class="terminal-body">
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">git clone https://github.com/lazaroagomez/BeatDock.git</span>
-                                </div>
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">cd BeatDock</span>
-                                </div>
-                            </div>
-                            <button class="copy-btn" data-copy="git clone https://github.com/lazaroagomez/BeatDock.git && cd BeatDock">
-                                <span class="copy-icon"><i class="bi bi-clipboard"></i></span>
-                                <span class="copy-text">Copy</span>
-                            </button>
-                        </div>
-                    </div>
+        <!-- Features -->
+        <section class="section" id="funciones">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Dos bots. Un solo proceso.</h2>
+                    <p>Diseñados para mantenerse activos, limpios y sin fricción en tu servidor.</p>
                 </div>
 
-                <div class="step">
-                    <div class="step-number">02</div>
-                    <div class="step-content">
-                        <h3 class="step-title">Configure Environment</h3>
-                        <div class="terminal">
-                            <div class="terminal-header">
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-title">.env</span>
-                            </div>
-                            <div class="terminal-body config">
-                                <div class="config-line">
-                                    <span class="config-comment"># Required</span>
-                                </div>
-                                <div class="config-line">
-                                    <span class="config-key">TOKEN</span>=<span class="config-value">your_discord_bot_token</span>
-                                </div>
-                                <div class="config-line">&nbsp;</div>
-                                <div class="config-line">
-                                    <span class="config-comment"># Lavalink &mdash; optional, leave empty for free public servers</span>
-                                </div>
-                                <div class="config-line">
-                                    <span style="color: var(--text-muted); opacity: 0.5;"># LAVALINK_HOST=lavalink</span>
-                                </div>
-                                <div class="config-line">
-                                    <span style="color: var(--text-muted); opacity: 0.5;"># LAVALINK_PORT=2333</span>
-                                </div>
-                                <div class="config-line">
-                                    <span style="color: var(--text-muted); opacity: 0.5;"># LAVALINK_PASSWORD=youshallnotpass</span>
-                                </div>
-                            </div>
-                            <button class="copy-btn" data-copy="cp .env.example .env">
-                                <span class="copy-icon"><i class="bi bi-clipboard"></i></span>
-                                <span class="copy-text">Copy</span>
-                            </button>
-                        </div>
-                    </div>
+                <div class="bento-grid">
+                    <article class="bento-card span-2">
+                        <div class="card-index">01</div>
+                        <h3>Radio 24/7 inteligente</h3>
+                        <p>Inicia con una canción y el motor de recomendaciones de tres niveles (YouTube Mix, YouTube Music y respaldo SoundCloud) mantiene la música del mismo género sin detenerse ni abandonar el canal vacío. Si mueven al bot, reactiva el 24/7 en el nuevo canal.</p>
+                    </article>
+
+                    <article class="bento-card">
+                        <div class="card-index">02</div>
+                        <h3>Adjuntos .mp3 y .mp4</h3>
+                        <p>Envía <code>/play</code> con un archivo multimedia adjunto (audio o video) y Lavalink lo transmite directo al canal de voz.</p>
+                    </article>
+
+                    <article class="bento-card">
+                        <div class="card-index">03</div>
+                        <h3>Canal siempre limpio</h3>
+                        <p>Una sola botonera activa con bloqueo antiduplicados y borrado total de todos los mensajes del bot al salir de llamada.</p>
+                    </article>
+
+                    <article class="bento-card span-2">
+                        <div class="card-index">04</div>
+                        <h3>Anti-Spam RS silencioso</h3>
+                        <p>Protege tu canal trampa sin publicar avisos: envía el DM con invitación de reingreso, elimina el mensaje, expulsa al infractor y ejecuta un barrido global de la última hora en todos los canales de texto del servidor.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Commands -->
+        <section class="section" id="comandos">
+            <div class="container">
+                <div class="section-head">
+                    <h2>18 comandos en español</h2>
+                    <p>Controles completos para música, cola, filtros y moderación.</p>
                 </div>
 
-                <div class="step">
-                    <div class="step-number">03</div>
-                    <div class="step-content">
-                        <h3 class="step-title">Launch BeatDock</h3>
-                        <div class="terminal">
-                            <div class="terminal-header">
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-title">Terminal</span>
-                            </div>
-                            <div class="terminal-body">
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">docker compose up -d</span>
-                                </div>
-                                <div class="terminal-output success"><i class="bi bi-lightning-fill"></i> BeatDock is now running!</div>
-                            </div>
-                            <button class="copy-btn" data-copy="docker compose up -d">
-                                <span class="copy-icon"><i class="bi bi-clipboard"></i></span>
-                                <span class="copy-text">Copy</span>
-                            </button>
-                        </div>
+                <div class="commands-grid">
+                    <div class="cmd-item"><code>/play</code><span>Canción, URL, playlist o archivo adjunto</span></div>
+                    <div class="cmd-item"><code>/24-7</code><span>Alterna el modo radio continua 24/7</span></div>
+                    <div class="cmd-item"><code>/autoplay</code><span>Reproducción automática relacionada</span></div>
+                    <div class="cmd-item"><code>/skip</code><span>Salta buscando la siguiente pista</span></div>
+                    <div class="cmd-item"><code>/back</code><span>Regresa a la pista anterior</span></div>
+                    <div class="cmd-item"><code>/pause</code><span>Pausa o reanuda la reproducción</span></div>
+                    <div class="cmd-item"><code>/stop</code><span>Detiene el audio y limpia el canal</span></div>
+                    <div class="cmd-item"><code>/queue</code><span>Cola paginada con selector rápido</span></div>
+                    <div class="cmd-item"><code>/search</code><span>Búsqueda interactiva de resultados</span></div>
+                    <div class="cmd-item"><code>/volume</code><span>Ajusta el volumen (por defecto 100%)</span></div>
+                    <div class="cmd-item"><code>/loop</code><span>Bucle de pista o de cola</span></div>
+                    <div class="cmd-item"><code>/shuffle</code><span>Mezcla el orden de la cola</span></div>
+                    <div class="cmd-item"><code>/clear</code><span>Limpia las pistas en espera</span></div>
+                    <div class="cmd-item"><code>/filter</code><span>Efectos de audio y ecualizador</span></div>
+                    <div class="cmd-item"><code>/lyrics</code><span>Obtiene la letra de la canción</span></div>
+                    <div class="cmd-item"><code>/nowplaying</code><span>Muestra la pista actual</span></div>
+                    <div class="cmd-item"><code>/antispam-status</code><span>Estado de la protección anti-spam</span></div>
+                    <div class="cmd-item"><code>/antispam-setup</code><span>Configura canal y acción anti-spam</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Failover Architecture -->
+        <section class="section" id="arquitectura">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Alta disponibilidad y alertas</h2>
+                    <p>Monitor bidireccional para evitar pérdidas de llamada.</p>
+                </div>
+
+                <div class="flow-strip">
+                    <div class="flow-node">
+                        <span class="flow-tag">PRIMARIO</span>
+                        <strong>Servidor Nube / PC</strong>
+                        <small>Expone <code>/health</code> y <code>POST /resume</code> en puerto 7833.</small>
+                    </div>
+                    <div class="flow-arrow" aria-hidden="true">&#8596;</div>
+                    <div class="flow-node">
+                        <span class="flow-tag">VIGILANTE</span>
+                        <strong>backup-monitor.js</strong>
+                        <small>Revisa cada 5s y detecta caídas o rate-limit en ~15s.</small>
+                    </div>
+                    <div class="flow-arrow" aria-hidden="true">&#8596;</div>
+                    <div class="flow-node">
+                        <span class="flow-tag">ALERTA</span>
+                        <strong>Reanudación limpia</strong>
+                        <small>Reingresa al canal de voz y envía un único <code>@everyone</code>.</small>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Docker Commands Quick Reference -->
-            <div class="docker-commands">
-                <h3 class="docker-title">Docker Quick Reference</h3>
-                <div class="docker-grid">
-                    <div class="docker-card">
-                        <span class="docker-icon"><i class="bi bi-stop-fill"></i></span>
-                        <span class="docker-label">Stop</span>
-                        <code>docker compose down</code>
+        <!-- Google Cloud Deployment -->
+        <section class="section" id="despliegue">
+            <div class="container">
+                <div class="deploy-box">
+                    <div>
+                        <h2>Despliegue en Google Cloud Free Tier</h2>
+                        <p>Ejecuta este comando dentro de tu VM <code>e2-micro</code> (Ubuntu/Debian) para configurar Node.js 22, memoria swap de 1 GB, PM2 y el repositorio <code>Ruiz-RS/Bots-RS</code>.</p>
                     </div>
-                    <div class="docker-card">
-                        <span class="docker-icon"><i class="bi bi-arrow-clockwise"></i></span>
-                        <span class="docker-label">Restart</span>
-                        <code>docker compose restart</code>
-                    </div>
-                    <div class="docker-card">
-                        <span class="docker-icon"><i class="bi bi-file-text"></i></span>
-                        <span class="docker-label">Logs</span>
-                        <code>docker compose logs -f</code>
-                    </div>
-                    <div class="docker-card">
-                        <span class="docker-icon"><i class="bi bi-arrow-up-circle"></i></span>
-                        <span class="docker-label">Update</span>
-                        <code>docker compose pull && docker compose up -d</code>
+                    <div class="code-bar">
+                        <code id="deployCmd">curl -fsSL https://raw.githubusercontent.com/Ruiz-RS/Bots-RS/main/deploy_gcp.sh | bash</code>
+                        <button type="button" class="copy-btn" id="copyBtn" aria-label="Copiar comando">Copiar</button>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Troubleshooting Section -->
-    <section class="section" id="troubleshooting">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">// TROUBLESHOOTING</span>
-                <h2 class="section-title">Common Issues</h2>
-                <p class="section-desc">Solutions for known platform-specific problems</p>
-            </div>
-
-            <div class="commands-container">
-                <div class="command-group">
-                    <h3 class="group-title">
-                        <span class="group-icon"><i class="bi bi-cpu"></i></span>
-                        Audio not working on Raspberry Pi
-                    </h3>
-                    <div style="padding: 0 24px 24px;">
-                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
-                            Raspberry Pi 5 (Debian 13) may use a <strong style="color: var(--text-primary);">16KB memory page size</strong>, which is incompatible with Lavalink's DAVE encryption library (<code style="color: var(--neon-cyan); font-size: 0.85em;">libdave.jvm.so</code>), compiled for 4KB pages.
-                        </p>
-                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
-                            <strong style="color: var(--text-primary);">1. Check your page size:</strong>
-                        </p>
-                        <div class="terminal" style="margin-bottom: 16px;">
-                            <div class="terminal-header">
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-title">Terminal</span>
-                            </div>
-                            <div class="terminal-body">
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">getconf PAGE_SIZE</span>
-                                </div>
-                            </div>
-                            <button class="copy-btn" data-copy="getconf PAGE_SIZE">
-                                <span class="copy-icon"><i class="bi bi-clipboard"></i></span>
-                                <span class="copy-text">Copy</span>
-                            </button>
-                        </div>
-                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
-                            If the result is not <code style="color: var(--neon-green); font-size: 0.85em;">4096</code>:
-                        </p>
-                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
-                            <strong style="color: var(--text-primary);">2. Fix by switching to a 4KB kernel:</strong>
-                        </p>
-                        <div class="terminal" style="margin-bottom: 16px;">
-                            <div class="terminal-header">
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-title">Terminal</span>
-                            </div>
-                            <div class="terminal-body">
-                                <div class="terminal-line">
-                                    <span class="prompt">#</span>
-                                    <span class="command" style="color: var(--text-muted);">Add kernel=kernel8.img under [all] in boot config</span>
-                                </div>
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">sudo nano /boot/firmware/config.txt</span>
-                                </div>
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">sudo reboot</span>
-                                </div>
-                                <div class="terminal-line">&nbsp;</div>
-                                <div class="terminal-line">
-                                    <span class="prompt">#</span>
-                                    <span class="command" style="color: var(--text-muted);">Then restart BeatDock</span>
-                                </div>
-                                <div class="terminal-line">
-                                    <span class="prompt">$</span>
-                                    <span class="command">docker compose down && docker compose up -d</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="permission-note">
-                            <div class="note-icon"><i class="bi bi-info-circle"></i></div>
-                            <div class="note-content">
-                                See <a href="https://github.com/lazaroagomez/BeatDock/issues/109" target="_blank" rel="noopener" style="color: var(--neon-cyan);">issue #109</a> for the full discussion and details. Thanks to <a href="https://github.com/Kru3mel" target="_blank" rel="noopener" style="color: var(--neon-cyan);">@Kru3mel</a> for reporting this fix.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Configuration Section -->
-    <section class="section config" id="config">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">// CONFIGURATION</span>
-                <h2 class="section-title">Environment Variables</h2>
-                <p class="section-desc">Complete configuration reference</p>
-            </div>
-
-            <div class="config-container">
-                <div class="config-group">
-                    <h3 class="config-group-title">
-                        <span class="config-icon required"><i class="bi bi-star-fill"></i></span>
-                        Required
-                    </h3>
-                    <div class="config-table">
-                        <div class="config-row">
-                            <code class="config-var">TOKEN</code>
-                            <span class="config-desc">Discord bot token from Developer Portal</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="config-group">
-                    <h3 class="config-group-title">
-                        <span class="config-icon"><i class="bi bi-gear"></i></span>
-                        Lavalink
-                        <span style="font-family: var(--font-mono); font-size: 0.65rem; font-weight: 400; color: var(--text-muted); margin-left: auto; letter-spacing: 0.03em;">Optional &mdash; leave empty to use free public servers</span>
-                    </h3>
-                    <div class="config-table">
-                        <div class="config-row">
-                            <code class="config-var">LAVALINK_HOST</code>
-                            <span class="config-default">lavalink</span>
-                            <span class="config-desc">Lavalink server hostname</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">LAVALINK_PORT</code>
-                            <span class="config-default">2333</span>
-                            <span class="config-desc">Lavalink server port</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">LAVALINK_PASSWORD</code>
-                            <span class="config-default">youshallnotpass</span>
-                            <span class="config-desc">Lavalink server password</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="config-group">
-                    <h3 class="config-group-title">
-                        <span class="config-icon spotify"><i class="bi bi-spotify"></i></span>
-                        Spotify (Optional)
-                    </h3>
-                    <div class="config-table">
-                        <div class="config-row">
-                            <code class="config-var">SPOTIFY_ENABLED</code>
-                            <span class="config-default">false</span>
-                            <span class="config-desc">Enable Spotify integration</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">SPOTIFY_CLIENT_ID</code>
-                            <span class="config-desc">Spotify application client ID</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">SPOTIFY_CLIENT_SECRET</code>
-                            <span class="config-desc">Spotify application client secret</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="config-group">
-                    <h3 class="config-group-title">
-                        <span class="config-icon"><i class="bi bi-sliders"></i></span>
-                        Bot Behavior
-                    </h3>
-                    <div class="config-table">
-                        <div class="config-row">
-                            <code class="config-var">DEFAULT_LANGUAGE</code>
-                            <span class="config-default">en</span>
-                            <span class="config-desc">Default language (en/es/tr/it)</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">DEFAULT_VOLUME</code>
-                            <span class="config-default">80</span>
-                            <span class="config-desc">Default playback volume (0-100)</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">ALLOWED_ROLES</code>
-                            <span class="config-default">empty</span>
-                            <span class="config-desc">Comma-separated role IDs (empty = everyone)</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">AUTOPLAY_DEFAULT</code>
-                            <span class="config-default">false</span>
-                            <span class="config-desc">Enable autoplay by default when music starts</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">QUEUE_EMPTY_DESTROY_MS</code>
-                            <span class="config-default">30000</span>
-                            <span class="config-desc">Leave after queue empty (ms)</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">EMPTY_CHANNEL_DESTROY_MS</code>
-                            <span class="config-default">60000</span>
-                            <span class="config-desc">Leave empty channel after (ms)</span>
-                        </div>
-                        <div class="config-row">
-                            <code class="config-var">DEFAULT_SEARCH_PLATFORM</code>
-                            <span class="config-default">ytmsearch</span>
-                            <span class="config-desc">Default search platform (ytsearch, ytmsearch, etc.)</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="permission-note">
-                <div class="note-icon"><i class="bi bi-lock"></i></div>
-                <div class="note-content">
-                    <strong>Permission System:</strong>
-                    Empty ALLOWED_ROLES = everyone can use the bot.
-                    Administrators always have access regardless of role settings.
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
     <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <span class="footer-logo"><i class="bi bi-music-note-beamed"></i> BEATDOCK</span>
-                    <p class="footer-tagline">Drop the beat. Control the vibe.</p>
-                </div>
-                <div class="footer-links">
-                    <a href="https://github.com/lazaroagomez/BeatDock" target="_blank" rel="noopener">GitHub</a>
-                    <a href="https://github.com/lazaroagomez/BeatDock/issues" target="_blank" rel="noopener">Issues</a>
-                    <a href="mailto:lazaro98@duck.com">Contact</a>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 Lazaro Gomez &middot; Apache-2.0 License</p>
-                <p class="footer-credit">Built with love for the Discord community</p>
-            </div>
+        <div class="container footer-inner">
+            <span>Bots RS · RS Music &amp; Anti-Spam RS</span>
+            <a href="https://github.com/Ruiz-RS/Bots-RS" target="_blank" rel="noopener noreferrer">github.com/Ruiz-RS/Bots-RS</a>
         </div>
     </footer>
 

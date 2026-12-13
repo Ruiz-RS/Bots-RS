@@ -11,48 +11,48 @@ class PlayerController {
 
     createPlayerEmbed(player, track) {
         const lang = this.client.defaultLanguage;
-        const embed = new EmbedBuilder()
-            .setColor(0x8B5CF6)
-            .setTitle(this.client.languageManager.get(lang, 'PLAYER_TITLE'))
-            .setDescription(`**${this.client.languageManager.get(lang, 'PLAYER_NOW_PLAYING')}:**\n[${track.info?.title || 'Unknown'}](${track.info?.uri || '#'})`)
-            .setThumbnail(track.info?.artworkUrl || null)
-            .addFields(
-                { name: this.client.languageManager.get(lang, 'PLAYER_ARTIST'), value: track.info?.author || 'Unknown', inline: true },
-                { name: this.client.languageManager.get(lang, 'PLAYER_DURATION'), value: formatDuration(track.info?.duration || 0), inline: true },
-                { name: this.client.languageManager.get(lang, 'PLAYER_QUEUE_COUNT'), value: this.client.languageManager.get(lang, 'PLAYER_SONGS_COUNT', player.queue.tracks.length), inline: true },
-                ...(track.userData?.autoplay
-                    ? [{ name: this.client.languageManager.get(lang, 'PLAYER_REQUESTED_BY'), value: this.client.languageManager.get(lang, 'AUTOPLAY_REQUESTER'), inline: true }]
-                    : track.userData?.requester
-                        ? [{ name: this.client.languageManager.get(lang, 'PLAYER_REQUESTED_BY'), value: `<@${track.userData.requester.id}>`, inline: true }]
-                        : [])
-            )
-            .setFooter({ text: this.client.languageManager.get(lang, 'PLAYER_VOLUME', player.volume) })
-            .setTimestamp();
+        const title = track.info?.title || 'Sin título';
+        const uri = track.info?.uri || null;
+        const author = track.info?.author || 'Desconocido';
+        const duration = formatDuration(track.info?.duration || 0);
+        const queueCount = player.queue.tracks.length;
 
-        // Add loop status to the embed
+        const requesterText = track.userData?.autoplay
+            ? this.client.languageManager.get(lang, 'AUTOPLAY_REQUESTER')
+            : track.userData?.requester
+                ? `<@${track.userData.requester.id}>`
+                : 'RS Music';
+
+        const titleLine = uri ? `### [${title}](${uri})` : `### ${title}`;
+        const description = [
+            titleLine,
+            `${author}  ·  \`${duration}\``,
+            '',
+            `**Cola:** \`${queueCount}\`  ·  **${this.client.languageManager.get(lang, 'PLAYER_REQUESTED_BY')}:** ${requesterText}`,
+        ].join('\n');
+
+        const footerParts = [this.client.languageManager.get(lang, 'PLAYER_VOLUME', player.volume)];
         if (player.repeatMode && player.repeatMode !== 'off') {
-            const loopIcon = player.repeatMode === 'track' ? '🔂' : '🔁';
-            const loopText = player.repeatMode === 'track'
-                ? this.client.languageManager.get(lang, 'LOOP_STATUS_TRACK')
-                : this.client.languageManager.get(lang, 'LOOP_STATUS_QUEUE');
-            embed.setFooter({
-                text: `${this.client.languageManager.get(lang, 'PLAYER_VOLUME', player.volume)} | ${loopIcon} ${loopText}`
-            });
+            footerParts.push(
+                player.repeatMode === 'track'
+                    ? `Bucle: ${this.client.languageManager.get(lang, 'LOOP_STATUS_TRACK')}`
+                    : `Bucle: ${this.client.languageManager.get(lang, 'LOOP_STATUS_QUEUE')}`
+            );
         }
-
-        // Add autoplay status to the embed
         if (this.client.autoplayEnabled.get(player.guildId)) {
-            const autoplayText = this.client.languageManager.get(lang, 'AUTOPLAY_STATUS');
-            const currentFooter = embed.data.footer?.text || this.client.languageManager.get(lang, 'PLAYER_VOLUME', player.volume);
-            embed.setFooter({ text: `${currentFooter} | 📻 ${autoplayText}` });
+            footerParts.push(this.client.languageManager.get(lang, 'AUTOPLAY_STATUS'));
+        }
+        if (this.client.mode247?.get(player.guildId)) {
+            footerParts.push(this.client.languageManager.get(lang, 'MODE_247_STATUS'));
         }
 
-        // Add 24/7 mode status to the embed
-        if (this.client.mode247?.get(player.guildId)) {
-            const mode247Text = this.client.languageManager.get(lang, 'MODE_247_STATUS');
-            const currentFooter = embed.data.footer?.text || this.client.languageManager.get(lang, 'PLAYER_VOLUME', player.volume);
-            embed.setFooter({ text: `${currentFooter} | ♾️ ${mode247Text}` });
-        }
+        const embed = new EmbedBuilder()
+            .setColor(0x9333EA)
+            .setAuthor({ name: this.client.languageManager.get(lang, 'PLAYER_TITLE') })
+            .setDescription(description)
+            .setThumbnail(track.info?.artworkUrl || null)
+            .setFooter({ text: footerParts.join('  •  ') })
+            .setTimestamp();
 
         return embed;
     }

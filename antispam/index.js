@@ -8,6 +8,7 @@ const {
   GatewayIntentBits,
   Partials,
   PermissionFlagsBits,
+  MessageFlags,
 } = require('discord.js');
 const { getGuildConfig, setGuildConfig, deleteGuildConfig } = require('./config-store');
 const commands = require('./commands');
@@ -160,7 +161,7 @@ client.on('interactionCreate', async (interaction) => {
   if (!member.permissions.has(PermissionFlagsBits.ManageGuild)) {
     return interaction.reply({
       content: '❌ Necesitas el permiso "**Gestionar servidor**" para usar este comando.',
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   }
 
@@ -177,7 +178,7 @@ client.on('interactionCreate', async (interaction) => {
 
     return interaction.reply({
       content: `✅ Sistema anti-spam activo en ${channel}. No se enviará ningún mensaje en el canal para mantenerlo limpio.`,
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   }
 
@@ -188,7 +189,7 @@ client.on('interactionCreate', async (interaction) => {
         `🛡️ **Estado del Sistema Anti-Spam:**\n` +
         `• **Canal protegido:** <#${cfg.channelId}>\n` +
         `• **Acción:** Expulsión automática (Kick) con invitación por DM y barrido de mensajes de la última hora en TODOS los canales.`,
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   }
 
@@ -196,7 +197,7 @@ client.on('interactionCreate', async (interaction) => {
     deleteGuildConfig(interaction.guild.id);
     return interaction.reply({
       content: '✅ Sistema anti-spam desactivado.',
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   }
 });

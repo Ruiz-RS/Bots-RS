@@ -32,7 +32,7 @@ function createSearchEmbed(client, pageData, query) {
     const { tracks, currentPage, totalPages, totalTracks, selectedCount } = pageData;
 
     const embed = new EmbedBuilder()
-        .setColor(0x0099FF)
+        .setColor(0x9333EA)
         .setTitle(client.languageManager.get(lang, 'SEARCH_RESULTS_TITLE'))
         .setDescription(client.languageManager.get(lang, 'SEARCH_QUERY', query))
         .setFooter({
